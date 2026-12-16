@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs';
-const srv=http.createServer((q,r)=>{const p='dist'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
+const srv=http.createServer((q,r)=>{const p='docs'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
 const b=await chromium.launch({executablePath: process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:900,height:560}});pg.on('pageerror',e=>console.log('PAGEERR',e.message,e.stack.slice(0,400)));await pg.route('**/fonts.googleapis.com/**',r=>r.abort());
 await pg.addInitScript(()=>{const n=AudioContext.prototype.createOscillator;window.osc=0;AudioContext.prototype.createOscillator=function(){window.osc++;return n.call(this)}});

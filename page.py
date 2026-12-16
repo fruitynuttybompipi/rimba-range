@@ -1,4 +1,4 @@
-# Builds dist/index.html: src/page.html + the icons it names (Lucide, ISC licence) + silhouettes drawn from the gun models (icons.mjs).
+# Builds docs/index.html: src/page.html + the icons it names (Lucide, ISC licence) + silhouettes drawn from the gun models (icons.mjs).
 import re,json
 p=open('src/page.html').read(); names=sorted(set(re.findall(r'\{\{([a-z0-9-]+)\}\}',p))|{'play','repeat','check','volume-2','volume-x'})
 def sym(n):
@@ -7,4 +7,4 @@ def sym(n):
 sprite='<svg hidden aria-hidden="true">'+''.join(map(sym,names))+'</svg>'
 p=re.sub(r'\{\{([a-z0-9-]+)\}\}',lambda m:f'<svg aria-hidden="true"><use href="#i-{m[1]}"/></svg>',p)
 sil=''.join(f'.{k}{{--m:url({v})}}' for k,v in json.load(open('icons.json')).items())
-open('dist/index.html','w').write(p.replace('{{SPRITE}}',sprite).replace('{{SIL}}',sil))
+open('docs/index.html','w').write(p.replace('{{SPRITE}}',sprite).replace('{{SIL}}',sil))

@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs';
-const srv=http.createServer((q,r)=>{const p='dist'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
+const srv=http.createServer((q,r)=>{const p='docs'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
 const b=await chromium.launch({executablePath: process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}).catch(()=>chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}));
 const jobs=JSON.parse(process.argv[2]);
 for(const j of jobs){const pg=await b.newPage({viewport:{width:j.w||1280,height:j.h||800},hasTouch:!!j.touch,isMobile:!!j.touch});pg.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall|fonts|ERR_/.test(m.text())&&console.log(j.n,m.text().slice(0,600)));pg.on('pageerror',e=>console.log(j.n,'PAGEERR',e.message,e.stack?.slice(0,300)));

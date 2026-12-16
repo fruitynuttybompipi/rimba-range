@@ -1,6 +1,6 @@
 // Plays every gun through the real game code and checks the numbers. Run: node test/play.mjs
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs';
-const srv=http.createServer((q,r)=>{const p='dist'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
+const srv=http.createServer((q,r)=>{const p='docs'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
 const b=await chromium.launch({executablePath: process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const pg=await b.newPage({viewport:{width:900,height:560}});pg.on('pageerror',e=>console.log('PAGEERR',e.message,e.stack.slice(0,300)));await pg.addInitScript(()=>{window.__hold=1;localStorage.setItem('rimba-build',JSON.stringify({opt:{sight:'holo',mag:'drum'},fin:{body:'batik'}}))});await pg.route('**/fonts.g*/**',r=>r.abort());await pg.goto('http://localhost:8123/');await pg.waitForFunction(()=>window.__t);
 console.log('old rifle save carried over:',await pg.evaluate(()=>__t.build.opt.sight+' '+__t.build.opt.mag+' '+__t.build.fin.body));

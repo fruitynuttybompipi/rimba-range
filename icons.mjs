@@ -1,6 +1,6 @@
 // Draws the gun and knife silhouettes from the real models, as white-on-clear PNG masks.
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs';
-const srv=http.createServer((q,r)=>{const p='dist'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
+const srv=http.createServer((q,r)=>{const p='docs'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
 const b=await chromium.launch({executablePath: process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const pg=await b.newPage({viewport:{width:800,height:500}});await pg.addInitScript(()=>{window.__hold=1});await pg.route('**/fonts.g*/**',r=>r.abort());await pg.goto('http://localhost:8123/');await pg.waitForFunction(()=>window.__t);
 const out=await pg.evaluate(()=>{const t=__t,R=t.R,S=new (t.range.scene.constructor)(),C=new t.cam.constructor(6,3,10,4000),Basic=t.range.test.stall.g.children.find(o=>o.isInstancedMesh).material.constructor,res={};S.overrideMaterial=new Basic({color:0xffffff});S.overrideMaterial.toneMapped=false;

@@ -12,7 +12,9 @@ Hold **Shift** to hold your breath: time slows and your aim steadies for 5 secon
 
 ## Play
 
-Run `npx esbuild --servedir=dist`, then open the address it prints.
+https://fruitynuttybompipi.github.io/rimba-range/
+
+To run it on your own computer, use `npx esbuild --servedir=docs`, then open the address it prints.
 
 ## Build
 
@@ -23,7 +25,7 @@ npm install
 npm run build
 ```
 
-Edit `src/page.html`, never `dist/index.html`: the build overwrites it. All 3D models, textures and sounds are made in code, in `src/`.
+Edit `src/page.html`, never `docs/index.html`: the build overwrites it. All 3D models, textures and sounds are made in code, in `src/`.
 
 ## Test
 

@@ -1,0 +1,9 @@
+import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs';
+const srv=http.createServer((q,r)=>{const p='dist'+(q.url==='/'?'/index.html':q.url);try{const b=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}catch{r.writeHead(404);r.end()}}).listen(8123);
+const b=await chromium.launch({executablePath: process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}).catch(()=>chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}));
+const jobs=JSON.parse(process.argv[2]);
+for(const j of jobs){const pg=await b.newPage({viewport:{width:j.w||1280,height:j.h||800},hasTouch:!!j.touch,isMobile:!!j.touch});pg.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall|fonts|ERR_/.test(m.text())&&console.log(j.n,m.text().slice(0,600)));pg.on('pageerror',e=>console.log(j.n,'PAGEERR',e.message,e.stack?.slice(0,300)));
+const ff=(f,w,d,n)=>`@font-face{font-family:'${f}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${d}/files/${d}-latin-${n}-normal.woff2`).toString('base64')})}`;await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:['500','600','800'].map(w=>ff('Sofia Sans Condensed',w,'sofia-sans-condensed',w)).join('')+ff('Bowlby One SC',400,'bowlby-one-sc',400)}));await pg.addInitScript(()=>{window.__hold=1});const t=Date.now();await pg.goto('http://localhost:8123/');await pg.waitForFunction(()=>window.__t,null,{timeout:120000});console.log(j.n,'ready',Date.now()-t);
+if(j.js)await pg.evaluate(j.js);await pg.evaluate(n=>{for(let i=0;i<n;i++)__t.step(.04);__t.draw()},j.s??1);
+await pg.waitForTimeout(700);await pg.evaluate(()=>__t.draw());await pg.screenshot({path:`s_${j.n}.png`});await pg.close();}
+await b.close();srv.close();

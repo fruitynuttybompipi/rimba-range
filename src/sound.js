@@ -72,3 +72,7 @@ export const hush = on => { if (AC) muffle.frequency.setTargetAtTime(on ? 1300 :
 export const whoosh = () => { burst('bandpass', 420, 1500, .13, .5, 0, 1.1); burst('bandpass', 1500, 500, .16, .34, .11, 1.1); };
 export const stick = m => { burst('lowpass', 2200, 380, .05, 1.3, m / 343); tone(168, 112, .1, .5, m / 343); burst('bandpass', 2900, 2500, .02, .5, m / 343, 3); for (const [f, d] of [[910, .16], [1430, .1]]) tone(f, f, d, .035, m / 343 + .01); };
 export const clank = m => { for (const t of [0, .11, .18]) { burst('bandpass', 3900, 3600, .05, .5 - t * 2, m / 343 + t, 5); burst('bandpass', 2100, 1900, .04, .35 - t, m / 343 + t, 6); } };
+/* archery: wood taking the strain, the string let go, an arrow into straw */
+export const creak = p => { burst('bandpass', 420 + p * 260, 360 + p * 240, .05, 1.1 + p * .9, Math.random() * .03, 5); };
+export const twang = p => { burst('lowpass', 2600, 420, .05, 1.3 * p); tone(150, 92, .11, .9 * p); for (const [f, d, v] of [[196, .22, .16], [392, .16, .09], [590, .1, .05]]) tone(f, f, d, v * p, .004); burst('bandpass', 1900, 700, .2, .22 * p, .02, 1.2); };
+export const straw = m => { burst('lowpass', 1300, 220, .07, 1.1, m / 343); tone(128, 78, .09, .4, m / 343); burst('bandpass', 3200, 1800, .05, .14, m / 343, 1); };

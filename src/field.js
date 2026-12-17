@@ -38,7 +38,7 @@ export function createField(std, label, face) {
   const sack = std(0xb7a47c, 1, { normalMap: texStipple }); for (const [x, z, r] of [[-64, -64, .2], [74, -66, -.15], [98, -60, .5]]) { const b = shade(add(new T.SphereGeometry(1, 28, 18), sack, x, 107, z)); b.scale.set(19, 7.5, 11); b.rotation.y = r; } { const b = shade(B(24, 15, 14, std(0x4b5734, .7), -104, 108.6, -64)); b.rotation.y = .25; }
 
   /* ---- targets ---- */
-  const G = [], frame = std(0x3a3d3e, .6, { metalness: .6 }), mound = std(0xd9cba0, 1, { map: grass }), plate = std(0x8a8f90, .45, { metalness: 1 });
+  const G = [], before = S.children.length, frame = std(0x3a3d3e, .6, { metalness: .6 }), mound = std(0xd9cba0, 1, { map: grass }), plate = std(0x8a8f90, .45, { metalness: 1 });
   const gong = (m, x, r) => { const z = -m * 100, y = Math.max(95, r + 55), k = Math.max(1, m / 120), g = new T.Group(); g.position.set(x, y + r + 12 * k, z); S.add(g); for (const s of [-1, 1]) { B(k, 14 * k, k, frame, s * r * .5, -7 * k, 0, g); B(4 * k, y + r + 14 * k, 4 * k, frame, x + s * (r + 9 * k), (y + r + 14 * k) / 2, z - 4); } B(2 * r + 22 * k, 4 * k, 4 * k, frame, x, y + r + 14 * k, z - 4);
     const d = new T.Group(); d.position.set(0, -r - 12 * k, 0); g.add(d); add(new T.CylinderGeometry(r, r, 1.6 * k, 40).rotateX(Math.PI / 2), plate, 0, 0, 0, d); add(new T.CircleGeometry(r * .985, 40), std(0xffffff, .6, { map: face }), 0, 0, k * 2, d); const h = add(new T.SphereGeometry(1, 20, 10), mound, x, 0, z - 160 - r * 2); h.scale.set(r * 4.6, y + r * 1.15, 90 + r); G.push({ kind: 'gong', m, x, y, z, r, g, d, a: 0, v: 0, hill: [x, r * 4.6, y + r * 1.15, z - 70] }); };
   [[50, -300, 15], [50, 210, 12], [75, 420, 17], [100, -520, 20], [100, 60, 16], [150, 640, 24], [150, -250, 20], [200, -760, 28], [200, 330, 24], [300, 180, 34], [300, -820, 40], [400, -260, 48], [400, 700, 56]].forEach(a => gong(...a));
@@ -47,6 +47,7 @@ export function createField(std, label, face) {
   const melonT = canvas(256, 128, (g, w, h) => { g.fillStyle = '#2f6a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#143f1c'; for (let x = 8; x < w; x += 32) { g.lineWidth = 11; g.beginPath(); for (let y = 0; y <= h; y += 6) g.lineTo(x + Math.sin(y * .3) * 5, y); g.stroke(); } });
   const melon = std(0xffffff, .35, { map: melonT }), coco = std(0x86a23c, .5), husk = std(0x5c4126, .95, { normalMap: texStipple });
   [-270, -190, -115, -40, 40, 115, 190, 270].forEach((x, i) => { const kind = i % 3, r = kind === 0 ? 14 : 10.5, g = add(new T.SphereGeometry(r, 30, 20), [melon, coco, husk][kind], x, 80.5 + r * .94, -2300); g.scale.set(kind ? 1 : 1.22, .94, 1); shade(g); G.push({ kind: 'fruit', m: 23, x, y: g.position.y, z: -2300, r: r * 1.05, g, back: 0, juice: [0xc8372c, 0xe9e6d2, 0xe9e2cc][kind] }); });
+  const props = new T.Group(); props.add(...S.children.slice(before)); S.add(props); // put away for archery
   const flagT = new T.PlaneGeometry(64, 34, 14, 1).translate(32, 0, 0), flag = add(flagT, std(0xc23a22, .8, { side: T.DoubleSide }), -300, 250, -900), base = flagT.attributes.position.clone(); B(4, 268, 4, frame, -300, 134, -900);
 
   /* ---- bits that fly when fruit bursts ---- */
@@ -65,5 +66,5 @@ export function createField(std, label, face) {
     let a = 100, hi = best ? best.s : 60000; if (at(hi).y < 0) { for (let i = 0; i < 26; i++) { const m = (a + hi) / 2; at(m).y < 0 ? hi = m : a = m; } const p = at(hi); if (!best || hi < best.s - 1) best = { ...p, y: 0, n: [0, 1, .2], soil: 1 }; } return best; }
   /** nearest gong to where you look: how far it is and how to hold */
   function spot(o, d, gun) { let pick = null, near = .035; for (const t of G) { if (t.kind !== 'gong') continue; const s = (t.z - o.z) / d.z, e = Math.hypot(o.x + d.x * s - t.x, o.y + d.y * s - t.y) / s; if (e < near) { near = e; pick = t; } } if (!pick) return null; const f = flight(gun, pick.m + o.z / 100, wind); return { m: pick.m, up: Math.round(-f.dy), side: Math.round(-f.dx) }; }
-  return { S, G, cast, spot, burst, update, get wind() { return wind; }, set wind(v) { wind = want = v; } };
+  return { S, G, props, cast, spot, burst, update, get wind() { return wind; }, set wind(v) { wind = want = v; } };
 }

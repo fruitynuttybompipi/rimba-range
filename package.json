@@ -4,7 +4,7 @@
   "description": "Browser shooting range with customisable guns, no enemies",
   "scripts": {
     "build": "python3 page.py && esbuild src/main.js --bundle --minify --format=iife --target=es2022 --outfile=docs/game.js --log-level=warning",
-    "test": "node test/mix.mjs && node test/play.mjs"
+    "test": "node test/device.mjs && node test/mix.mjs && node test/bow.mjs && node test/play.mjs"
   },
   "dependencies": {
     "@fontsource/bowlby-one-sc": "^5.3.1",

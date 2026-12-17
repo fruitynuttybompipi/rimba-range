@@ -5,10 +5,13 @@ A shooting range in the browser. No enemies: pick a gun, change its parts, and s
 - **Guns:** pistol, SMG, rifle, shotgun and sniper, each with swappable parts and paint
 - **Carnival:** targets that pop up and hide, timed or free play
 - **Knives:** ten throws with a throwing knife, kunai, axe or star
+- **Archery:** ten arrows at 18, 30, 50 or 70 m. Your hands wander, settle, then tire, so time your shot
 - **Outdoor:** steel out to 400 m, with wind and bullet drop
 - **Indoor:** paper targets in a lane
 
 Hold **Shift** to hold your breath: time slows and your aim steadies for 5 seconds.
+
+For computers only: phones and tablets see a message instead of the game.
 
 ## Play
 
